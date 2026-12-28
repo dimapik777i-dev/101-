@@ -1,0 +1,40 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Prepare folders
+        run: |
+          mkdir -p app/src/main/java/com/example/stretchglass
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/aidl/com/example/stretchglass
+          mkdir -p app/src/main/aidl/app/stretchglass
+          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/
+          [ -f MainActivity.kt ] && mv MainActivity.kt app/src/main/java/com/example/stretchglass/
+          [ -f Controller.kt ] && mv Controller.kt app/src/main/java/com/example/stretchglass/
+          [ -f ShellService.kt ] && mv ShellService.kt app/src/main/java/com/example/stretchglass/
+          [ -f Ui.kt ] && mv Ui.kt app/src/main/java/com/example/stretchglass/
+          [ -f IShellService.aidl ] && cp IShellService.aidl app/src/main/aidl/com/example/stretchglass/
+          [ -f IShellService.aidl ] && cp IShellService.aidl app/src/main/aidl/app/stretchglass/
+          [ -f colors.xml ] && mv colors.xml app/src/main/res/values/
+          [ -f strings.xml ] && mv strings.xml app/src/main/res/values/
+          [ -f themes.xml ] && mv themes.xml app/src/main/res/values/
+          [ -f ic_fg.xml ] && mv ic_fg.xml app/src/main/res/drawable/
+          [ -f ic_launcher.xml ] && mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
+          [ -f build.gradle.kts ] && mv build.gradle.kts app/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StretchGlass-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
